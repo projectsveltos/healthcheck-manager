@@ -72,14 +72,16 @@ var (
 	RecordClusterInfoFailure   = recordClusterInfoFailure
 	RecordNotificationFailure  = recordNotificationFailure
 
-	IsClusterConditionForCluster          = isClusterConditionForCluster
-	EvaluateClusterHealthCheckForCluster  = evaluateClusterHealthCheckForCluster
-	DeployHealthChecks                    = deployHealthChecks
-	RemoveStaleHealthChecks               = removeStaleHealthChecks
-	RemoveStaleHealthCheckReports         = removeStaleHealthCheckReports
-	RemoveReportsOfReferencedHealthChecks = removeReportsOfReferencedHealthChecks
-	UndeployClusterHealthCheckInPullMode  = undeployClusterHealthCheckInPullMode
-	GetReferencedHealthChecks             = getReferencedHealthChecks
+	IsClusterConditionForCluster             = isClusterConditionForCluster
+	EvaluateClusterHealthCheckForCluster     = evaluateClusterHealthCheckForCluster
+	DeployHealthChecks                       = deployHealthChecks
+	GetHealthCheckToDeploy                   = getHealthCheckToDeploy
+	GetManagedClusterServiceAccountNamespace = getManagedClusterServiceAccountNamespace
+	RemoveStaleHealthChecks                  = removeStaleHealthChecks
+	RemoveStaleHealthCheckReports            = removeStaleHealthCheckReports
+	RemoveReportsOfReferencedHealthChecks    = removeReportsOfReferencedHealthChecks
+	UndeployClusterHealthCheckInPullMode     = undeployClusterHealthCheckInPullMode
+	GetReferencedHealthChecks                = getReferencedHealthChecks
 )
 
 var (

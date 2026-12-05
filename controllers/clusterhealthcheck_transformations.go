@@ -240,7 +240,7 @@ func (r *ClusterHealthCheckReconciler) requeueClusterHealthCheckForClusterSummar
 	apiVersion := libsveltosv1beta1.GroupVersion.String()
 
 	if clusterType == string(libsveltosv1beta1.ClusterTypeCapi) {
-		kind = "Cluster"
+		kind = capiClusterKind
 		apiVersion = clusterv1.GroupVersion.String()
 	}
 

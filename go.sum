@@ -233,10 +233,10 @@ github.com/pkg/errors v0.9.1/go.mod h1:bwawxfHBFNV+L2hUp1rHADufV3IMtnDRdf1r5NINE
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2 h1:Jamvg5psRIccs7FGNTlIRMkT8wgtp5eCXdBlqhYGL6U=
 github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
-github.com/projectsveltos/addon-controller v1.18.1-0.20261204131838-b001a5b8e575 h1:U9aY3LF1FvpbcukLYmi/If9lDxTNpJXjAjHDFdeZiUw=
-github.com/projectsveltos/addon-controller v1.18.1-0.20261204131838-b001a5b8e575/go.mod h1:eOYZzcYhQvNEJ4YZnDCAo4xx9z3jJU+4SULCJGrg5ls=
-github.com/projectsveltos/libsveltos v1.18.1-0.20261202143947-d5020b2bd612 h1:CgY/N51ojIZVjT1B3u6mhJpc6OAY7GRsILlfSlExnGg=
-github.com/projectsveltos/libsveltos v1.18.1-0.20261202143947-d5020b2bd612/go.mod h1:m4ts0OeHjqhLp/zu/ryZdprj/bPuKqJHqsS32tzEGaI=
+github.com/projectsveltos/addon-controller v1.18.1-0.20261205153933-e18d4fa3e2c2 h1:d6CxcuONaF9NzoJvL/NC2SSNUEalXm9UwM3jyWR+6a8=
+github.com/projectsveltos/addon-controller v1.18.1-0.20261205153933-e18d4fa3e2c2/go.mod h1:5EswLZiMmTJpS2TNADrtsSu9DvX78k51hwVX3+TVZ/A=
+github.com/projectsveltos/libsveltos v1.18.1-0.20261205090214-7fbab21f1683 h1:DDPnwVACkx5m3Q0fx0orhRE49KWZKow5ZEyrXivCeRU=
+github.com/projectsveltos/libsveltos v1.18.1-0.20261205090214-7fbab21f1683/go.mod h1:m4ts0OeHjqhLp/zu/ryZdprj/bPuKqJHqsS32tzEGaI=
 github.com/projectsveltos/lua-utils/glua-json v0.0.0-20251212200258-2b3cdcb7c0f5 h1:khnc+994UszxZYu69J+R5FKiLA/Nk1JQj0EYAkwTWz0=
 github.com/projectsveltos/lua-utils/glua-json v0.0.0-20251212200258-2b3cdcb7c0f5/go.mod h1:yVL8KQFa9tmcxgwl9nwIMtKgtmIVC1zaFRSCfOwYvPY=
 github.com/projectsveltos/lua-utils/glua-runes v0.0.0-20251212200258-2b3cdcb7c0f5 h1:YbsebwRwTRhV8QacvEAdFqxcxHdeu7JTVtsBovbkgos=

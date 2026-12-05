@@ -130,6 +130,12 @@ var _ = BeforeSuite(func() {
 	Expect(testEnv.Create(context.TODO(), dcCRD)).To(Succeed())
 	Expect(waitForObject(context.TODO(), testEnv, dcCRD)).To(Succeed())
 
+	var roleRequestCRD *unstructured.Unstructured
+	roleRequestCRD, err = k8s_utils.GetUnstructured(libsveltoscrd.GetRoleRequestCRDYAML())
+	Expect(err).To(BeNil())
+	Expect(testEnv.Create(context.TODO(), roleRequestCRD)).To(Succeed())
+	Expect(waitForObject(context.TODO(), testEnv, roleRequestCRD)).To(Succeed())
+
 	var configurationBundleCRD *unstructured.Unstructured
 	configurationBundleCRD, err = k8s_utils.GetUnstructured(libsveltoscrd.GetConfigurationBundleCRDYAML())
 	Expect(err).To(BeNil())
