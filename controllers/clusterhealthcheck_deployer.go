@@ -31,11 +31,13 @@ import (
 	"github.com/go-logr/logr"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
+	clusterv1 "sigs.k8s.io/cluster-api/api/core/v1beta2"
 	"sigs.k8s.io/cluster-api/util"
 	"sigs.k8s.io/cluster-api/util/annotations"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -48,6 +50,7 @@ import (
 	"github.com/projectsveltos/libsveltos/lib/k8s_utils"
 	logs "github.com/projectsveltos/libsveltos/lib/logsettings"
 	"github.com/projectsveltos/libsveltos/lib/pullmode"
+	"github.com/projectsveltos/libsveltos/lib/roles"
 	libsveltosset "github.com/projectsveltos/libsveltos/lib/set"
 	"github.com/projectsveltos/libsveltos/lib/sharding"
 )
@@ -1591,8 +1594,17 @@ func deployHealthCheck(ctx context.Context, c client.Client, clusterNamespace, c
 		}
 	}
 
+	// sveltos-agent impersonates the ServiceAccount representing the tenant admin, in the namespace chosen by
+	// the RoleRequest, when fetching resources
+	managedClusterSANamespace, err := getManagedClusterServiceAccountNamespace(ctx, c, clusterNamespace, clusterName,
+		clusterType, healthCheck.Labels)
+	if err != nil {
+		logger.V(logs.LogInfo).Error(err, "failed to get the ServiceAccount namespace in the managed cluster")
+		return err
+	}
+
 	err = createOrUpdateHealthCheck(ctx, remoteClient, chc, healthCheck, clusterNamespace, clusterName,
-		isPullMode, logger)
+		managedClusterSANamespace, isPullMode, logger)
 	if err != nil {
 		logger.V(logs.LogInfo).Error(err, "failed to create/update HealthCheck")
 		// remoteClient was built from a cached rest.Config whose credentials were never
@@ -1605,9 +1617,63 @@ func deployHealthCheck(ctx context.Context, c client.Client, clusterNamespace, c
 	return nil
 }
 
+// getManagedClusterServiceAccountNamespace returns the namespace, in the managed cluster, of the ServiceAccount
+// representing the tenant admin that created the resource with labels. A RoleRequest can ask for this ServiceAccount
+// to be created in a namespace other than the Sveltos one.
+// Returns an empty string if resource was not created by a tenant admin, or no RoleRequest chose a namespace.
+func getManagedClusterServiceAccountNamespace(ctx context.Context, c client.Client,
+	clusterNamespace, clusterName string, clusterType libsveltosv1beta1.ClusterType,
+	labels map[string]string) (string, error) {
+
+	saName := labels[libsveltosv1beta1.ServiceAccountNameLabel]
+	if saName == "" {
+		return "", nil
+	}
+	saNamespace := labels[libsveltosv1beta1.ServiceAccountNamespaceLabel]
+
+	namespace, err := roles.GetServiceAccountNamespaceInManagedCluster(ctx, c,
+		getClusterRef(clusterNamespace, clusterName, clusterType), saNamespace, saName, "")
+	if err != nil {
+		if meta.IsNoMatchError(err) {
+			// RoleRequest CRD is not installed: no tenant admin can have asked for a namespace
+			return "", nil
+		}
+		return "", err
+	}
+	return namespace, nil
+}
+
+func getClusterRef(clusterNamespace, clusterName string, clusterType libsveltosv1beta1.ClusterType,
+) *corev1.ObjectReference {
+
+	if clusterType == libsveltosv1beta1.ClusterTypeCapi {
+		return &corev1.ObjectReference{
+			Namespace: clusterNamespace, Name: clusterName,
+			Kind: capiClusterKind, APIVersion: clusterv1.GroupVersion.String(),
+		}
+	}
+	return &corev1.ObjectReference{
+		Namespace: clusterNamespace, Name: clusterName,
+		Kind: libsveltosv1beta1.SveltosClusterKind, APIVersion: libsveltosv1beta1.GroupVersion.String(),
+	}
+}
+
+// getHealthCheckAnnotations returns the annotations for a HealthCheck deployed in a managed cluster.
+// Annotations are never copied from the HealthCheck created by the tenant admin: sveltos-agent trusts
+// the namespace of the ServiceAccount to impersonate, so only Sveltos can set it.
+func getHealthCheckAnnotations(managedClusterSANamespace string) map[string]string {
+	healthCheckAnnotations := map[string]string{
+		libsveltosv1beta1.DeployedBySveltosAnnotation: deployedBySveltos,
+	}
+	if managedClusterSANamespace != "" {
+		healthCheckAnnotations[libsveltosv1beta1.ManagedClusterServiceAccountNamespaceAnnotation] = managedClusterSANamespace
+	}
+	return healthCheckAnnotations
+}
+
 func createOrUpdateHealthCheck(ctx context.Context, remoteClient client.Client,
 	chc *libsveltosv1beta1.ClusterHealthCheck, healthCheck *libsveltosv1beta1.HealthCheck,
-	clusterNamespace, clusterName string, isPullMode bool, logger logr.Logger) error {
+	clusterNamespace, clusterName, managedClusterSANamespace string, isPullMode bool, logger logr.Logger) error {
 
 	logger = logger.WithValues("healthCheck", healthCheck.Name)
 
@@ -1620,9 +1686,7 @@ func createOrUpdateHealthCheck(ctx context.Context, remoteClient client.Client,
 			// Copy labels. If admin-label is set, sveltos-agent will impersonate
 			// ServiceAccount representing the tenant admin when fetching resources
 			currentHealthCheck.Labels = healthCheck.Labels
-			currentHealthCheck.Annotations = map[string]string{
-				libsveltosv1beta1.DeployedBySveltosAnnotation: deployedBySveltos,
-			}
+			currentHealthCheck.Annotations = getHealthCheckAnnotations(managedClusterSANamespace)
 			k8s_utils.AddOwnerReference(currentHealthCheck, chc)
 			return remoteClient.Update(ctx, currentHealthCheck)
 		}
@@ -1632,16 +1696,14 @@ func createOrUpdateHealthCheck(ctx context.Context, remoteClient client.Client,
 		// Copy labels. If admin-label is set, sveltos-agent will impersonate
 		// ServiceAccount representing the tenant admin when fetching resources
 		currentHealthCheck.Labels = healthCheck.Labels
-		currentHealthCheck.Annotations = map[string]string{
-			libsveltosv1beta1.DeployedBySveltosAnnotation: deployedBySveltos,
-		}
+		currentHealthCheck.Annotations = getHealthCheckAnnotations(managedClusterSANamespace)
 		k8s_utils.AddOwnerReference(currentHealthCheck, chc)
 
 		logger.V(logs.LogDebug).Info("creating healthCheck")
 		return remoteClient.Create(ctx, currentHealthCheck)
 	}
 
-	toDeployHealthCheck := getHealthCheckToDeploy(healthCheck)
+	toDeployHealthCheck := getHealthCheckToDeploy(healthCheck, managedClusterSANamespace)
 	unstructuredObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(&toDeployHealthCheck)
 	if err != nil {
 		logger.V(logs.LogDebug).Error(err, "failed to convert HealthCheck instance to unstructured")
@@ -1671,13 +1733,16 @@ func removeLegacyConfigurationBundles(ctx context.Context, c client.Client, clus
 		libsveltosv1beta1.HealthCheckReportKind, chc.Name, libsveltosv1beta1.FeatureClusterHealthCheck, logger)
 }
 
-func getHealthCheckToDeploy(healthCheck *libsveltosv1beta1.HealthCheck) *libsveltosv1beta1.HealthCheck {
+func getHealthCheckToDeploy(healthCheck *libsveltosv1beta1.HealthCheck, managedClusterSANamespace string,
+) *libsveltosv1beta1.HealthCheck {
+
 	toDeploy := &libsveltosv1beta1.HealthCheck{
 		ObjectMeta: metav1.ObjectMeta{
 			Name: healthCheck.Name,
-			Annotations: map[string]string{
-				libsveltosv1beta1.DeployedBySveltosAnnotation: deployedBySveltos,
-			},
+			// Copy labels. If admin-label is set, sveltos-agent will impersonate
+			// ServiceAccount representing the tenant admin when fetching resources
+			Labels:      healthCheck.Labels,
+			Annotations: getHealthCheckAnnotations(managedClusterSANamespace),
 		},
 		Spec: healthCheck.Spec,
 	}
