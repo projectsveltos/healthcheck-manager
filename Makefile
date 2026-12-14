@@ -505,7 +505,7 @@ undeploy: s $(KUSTOMIZE) $(KUBECTL) ## Undeploy controller from the K8s cluster 
 
 sveltos-agent:
 	@echo "Downloading sveltos-agent manifest"
-	curl -L -H "Authorization: token $$GITHUB_PAT" https://raw.githubusercontent.com/projectsveltos/sveltos-agent/$(TAG)/manifest/manifest.yaml -o ./test/sveltos-agent.yaml
+	curl -L https://raw.githubusercontent.com/projectsveltos/sveltos-agent/$(TAG)/manifest/manifest.yaml -o ./test/sveltos-agent.yaml
 
 deploy-sveltos-agent:
 	@echo "install sveltos-agent"
