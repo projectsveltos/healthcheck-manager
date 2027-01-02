@@ -10,11 +10,11 @@ require (
 	github.com/go-logr/logr v1.4.4
 	github.com/go-telegram-bot-api/telegram-bot-api/v5 v5.5.1
 	github.com/jbogarin/go-cisco-webex-teams v0.4.3
-	github.com/onsi/ginkgo/v2 v2.39.1
-	github.com/onsi/gomega v1.47.1
+	github.com/onsi/ginkgo/v2 v2.41.1
+	github.com/onsi/gomega v1.47.7
 	github.com/pkg/errors v0.9.1
-	github.com/projectsveltos/addon-controller v1.19.1-0.20261227123558-6d8519f7d6ce
-	github.com/projectsveltos/libsveltos v1.19.1-0.20261226132514-6d84e9f35baa
+	github.com/projectsveltos/addon-controller v1.19.1-0.20270102071431-10e8b7b13312
+	github.com/projectsveltos/libsveltos v1.19.1-0.20261229203016-3589fdbda4ae
 	github.com/prometheus/client_golang v1.25.0
 	github.com/slack-go/slack v0.36.0
 	github.com/spf13/pflag v1.1.0
@@ -36,7 +36,7 @@ require (
 require (
 	cel.dev/expr v0.25.3 // indirect
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect
-	dario.cat/mergo v1.0.2 // indirect
+	dario.cat/mergo v1.1.0 // indirect
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.1 // indirect
 	github.com/Azure/azure-sdk-for-go/sdk/azidentity v1.15.0 // indirect
 	github.com/Azure/azure-sdk-for-go/sdk/internal v1.13.1 // indirect
@@ -93,7 +93,7 @@ require (
 	github.com/google/gnostic-models v0.7.1 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/google/go-querystring v1.2.0 // indirect
-	github.com/google/pprof v0.0.0-20261211224611-a146631e369a // indirect
+	github.com/google/pprof v0.0.0-20261226191747-6a9d7e0fa8d5 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674 // indirect
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.34.0 // indirect
